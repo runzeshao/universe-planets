@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宇宙星球 · 登录</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Starfield */
+  #stars-canvas {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Nebula blobs */
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+  .nebula:nth-child(1) { width:500px;height:400px;background:radial-gradient(#5b2d8e,transparent); top:-100px;left:-100px; }
+  .nebula:nth-child(2) { width:400px;height:500px;background:radial-gradient(#1a4a7a,transparent); bottom:-120px;right:-80px; animation-delay:-8s; }
+  .nebula:nth-child(3) { width:300px;height:300px;background:radial-gradient(#8a2252,transparent); top:40%;left:60%; animation-delay:-4s; }
+  @keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(40px,30px) scale(1.1)} }
+
+  .container {
+    position: relative; z-index: 10;
+    width: 420px;
+    background: rgba(8, 12, 28, 0.85);
+    border: 1px solid rgba(120, 100, 255, 0.25);
+    border-radius: 20px;
+    padding: 44px 40px 40px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 60px rgba(80, 50, 200, 0.2), 0 0 120px rgba(80, 50, 200, 0.08);
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .logo .icon {
+    font-size: 52px;
+    display: block;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 20px rgba(140,100,255,0.8));
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%,100%{filter:drop-shadow(0 0 20px rgba(140,100,255,0.8))}
+    50%{filter:drop-shadow(0 0 35px rgba(180,130,255,1))}
+  }
+  .logo h1 { font-size: 24px; font-weight: 700; letter-spacing: 3px; color: #d0c0ff; }
+  .logo p { font-size: 12px; color: rgba(180,160,255,0.5); margin-top: 5px; letter-spacing: 1px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    background: rgba(255,255,255,0.04);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 28px;
+  }
+  .tab-btn {
+    flex: 1; padding: 9px; border: none; background: transparent;
+    color: rgba(200,180,255,0.5); font-size: 14px; cursor: pointer;
+    border-radius: 7px; transition: all .25s; letter-spacing: .5px;
+  }
+  .tab-btn.active {
+    background: rgba(120,80,255,0.35);
+    color: #d8c8ff;
+    box-shadow: 0 0 12px rgba(120,80,255,0.3);
+  }
+
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block; font-size: 12px; color: rgba(180,160,255,0.6);
+    margin-bottom: 7px; letter-spacing: .5px; text-transform: uppercase;
+  }
+
+  .input-wrap { position: relative; }
+  .input-wrap input {
+    width: 100%; padding: 12px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(120,100,255,0.2);
+    border-radius: 10px;
+    color: #e8e0ff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, background .2s, box-shadow .2s;
+  }
+  .input-wrap input:focus {
+    border-color: rgba(140,100,255,0.7);
+    background: rgba(255,255,255,0.09);
+    box-shadow: 0 0 0 3px rgba(120,80,255,0.12);
+  }
+  .input-wrap .status-icon {
+    position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; transition: opacity .2s;
+  }
+
+  /* Username hint */
+  .username-hint {
+    margin-top: 6px; font-size: 12px; min-height: 18px;
+    transition: color .2s;
+  }
+  .username-hint.ok { color: #5edd8a; }
+  .username-hint.err { color: #ff6b6b; }
+  .username-hint.checking { color: rgba(180,160,255,0.5); }
+
+  /* Strength bar */
+  .strength-bar { margin-top: 7px; display: flex; gap: 4px; }
+  .strength-seg {
+    flex: 1; height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.1); transition: background .3s;
+  }
+
+  .submit-btn {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #7040e0, #4060d0);
+    border: none; border-radius: 11px;
+    color: #fff; font-size: 16px; font-weight: 600;
+    cursor: pointer; letter-spacing: 1px;
+    margin-top: 6px;
+    transition: opacity .2s, transform .1s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(100,60,220,0.4);
+  }
+  .submit-btn:hover { opacity: .9; box-shadow: 0 6px 28px rgba(100,60,220,0.6); }
+  .submit-btn:active { transform: scale(.98); }
+  .submit-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .msg {
+    margin-top: 14px; padding: 11px 14px;
+    border-radius: 9px; font-size: 13px; text-align: center;
+    display: none;
+  }
+  .msg.err { background: rgba(255,80,80,0.15); border: 1px solid rgba(255,80,80,0.3); color: #ff8a8a; }
+  .msg.ok  { background: rgba(80,220,120,0.15); border: 1px solid rgba(80,220,120,0.3); color: #6eed9a; }
+
+  .footer-note {
+    text-align: center; margin-top: 24px;
+    font-size: 11px; color: rgba(140,120,200,0.35);
+    letter-spacing: .5px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="nebula"></div>
+<div class="nebula"></div>
+<div class="nebula"></div>
+
+<div class="container">
+  <div class="logo">
+    <span class="icon">🪐</span>
+    <h1>UNIVERSE</h1>
+    <p>共享星球宇宙</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('login')">登录</button>
+    <button class="tab-btn" onclick="switchTab('register')">注册</button>
+  </div>
+
+  <!-- Login form -->
+  <form id="login-form" onsubmit="doLogin(event)">
+    <div class="field">
+      <label>用户名</label>
+      <div class="input-wrap">
+        <input type="text" id="l-username" placeholder="输入用户名" autocomplete="username" required>
+      </div>
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <div class="input-wrap">
+        <input type="password" id="l-password" placeholder="输入密码" autocomplete="current-password" required>
+      </div>
+    </div>
+    <button type="submit" class="submit-btn" id="login-btn">进入宇宙 →</button>
+    <div class="msg" id="login-msg"></div>
+  </form>
+
+  <!-- Register form -->
+  <form id="register-form" style="display:none" onsubmit="doRegister(event)">
+    <div class="field">
+      <label>用户名</label>
+      <div class="input-wrap">
+        <input type="text" id="r-username" placeholder="2-24个字符" autocomplete="username"
+               oninput="checkUsername(this.value)" required>
+        <span class="status-icon" id="r-username-icon"></span>
+      </div>
+      <div class="username-hint" id="r-username-hint"></div>
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <div class="input-wrap">
+        <input type="password" id="r-password" placeholder="至少6个字符"
+               autocomplete="new-password" oninput="checkStrength(this.value)" required>
+      </div>
+      <div class="strength-bar">
+        <div class="strength-seg" id="s1"></div>
+        <div class="strength-seg" id="s2"></div>
+        <div class="strength-seg" id="s3"></div>
+        <div class="strength-seg" id="s4"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>确认密码</label>
+      <div class="input-wrap">
+        <input type="password" id="r-confirm" placeholder="再次输入密码"
+               autocomplete="new-password" required>
+      </div>
+    </div>
+    <button type="submit" class="submit-btn" id="reg-btn" disabled>创建账号</button>
+    <div class="msg" id="reg-msg"></div>
+  </form>
+
+  <p class="footer-note">🌌 &nbsp;加入宇宙，创造属于你的星球</p>
+</div>
+
+<script>
+// ── Stars background ─────────────────────────────────────────────────────────
+const cv = document.getElementById('stars-canvas');
+const cx = cv.getContext('2d');
+let stars = [];
+function initStars() {
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  stars = Array.from({length: 280}, () => ({
+    x: Math.random()*cv.width, y: Math.random()*cv.height,
+    r: Math.random()*1.5+0.2,
+    a: Math.random()*0.8+0.1,
+    blink: Math.random()*Math.PI*2,
+    speed: Math.random()*0.01+0.003
+  }));
+}
+function animStars() {
+  cx.clearRect(0,0,cv.width,cv.height);
+  const now = Date.now()/1000;
+  stars.forEach(s => {
+    const alpha = s.a*(0.5+0.5*Math.sin(now*s.speed*60+s.blink));
+    cx.beginPath();
+    cx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    cx.fillStyle = `rgba(200,190,255,${alpha})`;
+    cx.fill();
+  });
+  requestAnimationFrame(animStars);
+}
+initStars();
+animStars();
+window.addEventListener('resize', initStars);
+
+// ── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(t) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active', (t==='login'&&i===0)||(t==='register'&&i===1)));
+  document.getElementById('login-form').style.display = t==='login' ? '' : 'none';
+  document.getElementById('register-form').style.display = t==='register' ? '' : 'none';
+}
+
+// ── Username uniqueness check ─────────────────────────────────────────────────
+let checkTimer = null;
+let usernameOk = false;
+
+function checkUsername(val) {
+  const hint = document.getElementById('r-username-hint');
+  const icon = document.getElementById('r-username-icon');
+  const btn  = document.getElementById('reg-btn');
+  usernameOk = false;
+  btn.disabled = true;
+
+  clearTimeout(checkTimer);
+
+  if (!val) { hint.textContent=''; icon.textContent=''; return; }
+  if (val.length < 2) {
+    hint.className='username-hint err'; hint.textContent='用户名至少2个字符'; icon.textContent='✗'; return;
+  }
+  if (val.length > 24) {
+    hint.className='username-hint err'; hint.textContent='用户名最多24个字符'; icon.textContent='✗'; return;
+  }
+
+  hint.className='username-hint checking'; hint.textContent='检查中…'; icon.textContent='⟳';
+
+  checkTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`/api/check-username/${encodeURIComponent(val)}`);
+      const d = await r.json();
+      if (d.available) {
+        hint.className='username-hint ok'; hint.textContent='✓ 用户名可用';
+        icon.textContent='✓'; icon.style.color='#5edd8a';
+        usernameOk = true;
+        btn.disabled = false;
+      } else {
+        const msgs = { too_short:'太短', too_long:'太长', invalid_chars:'包含非法字符' };
+        hint.className='username-hint err';
+        hint.textContent = d.reason ? (msgs[d.reason]||'用户名不可用') : '用户名已被使用';
+        icon.textContent='✗'; icon.style.color='#ff6b6b';
+      }
+    } catch {
+      hint.className='username-hint err'; hint.textContent='网络错误，请重试'; icon.textContent='?';
+    }
+  }, 400);
+}
+
+// ── Password strength ─────────────────────────────────────────────────────────
+function checkStrength(pw) {
+  let score = 0;
+  if (pw.length >= 6) score++;
+  if (pw.length >= 10) score++;
+  if (/[A-Z]/.test(pw) || /[0-9]/.test(pw)) score++;
+  if (/[^a-zA-Z0-9]/.test(pw)) score++;
+  const colors = ['#ff4444','#ff8c00','#f0c040','#5edd8a'];
+  for (let i=1;i<=4;i++) {
+    const seg = document.getElementById('s'+i);
+    seg.style.background = i<=score ? colors[score-1] : 'rgba(255,255,255,0.1)';
+  }
+}
+
+// ── Show message ──────────────────────────────────────────────────────────────
+function showMsg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text; el.className = 'msg ' + type; el.style.display = 'block';
+}
+
+// ── Login ─────────────────────────────────────────────────────────────────────
+async function doLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = '连接中…';
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('l-username').value.trim(),
+        password: document.getElementById('l-password').value
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) { showMsg('login-msg', d.error||'登录失败', 'err'); return; }
+    localStorage.setItem('token', d.token);
+    localStorage.setItem('username', d.username);
+    showMsg('login-msg', '🚀 进入宇宙…', 'ok');
+    setTimeout(()=>{ window.location.href='/universe.html'; }, 700);
+  } catch {
+    showMsg('login-msg', '网络错误，请重试', 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = '进入宇宙 →';
+  }
+}
+
+// ── Register ──────────────────────────────────────────────────────────────────
+async function doRegister(e) {
+  e.preventDefault();
+  const pw = document.getElementById('r-password').value;
+  const pw2 = document.getElementById('r-confirm').value;
+  if (pw !== pw2) { showMsg('reg-msg','两次密码不一致','err'); return; }
+  if (!usernameOk) { showMsg('reg-msg','请先确认用户名可用','err'); return; }
+  const btn = document.getElementById('reg-btn');
+  btn.disabled = true; btn.textContent = '创建中…';
+  try {
+    const r = await fetch('/api/register', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('r-username').value.trim(),
+        password: pw
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) { showMsg('reg-msg', d.error||'注册失败', 'err'); return; }
+    localStorage.setItem('token', d.token);
+    localStorage.setItem('username', d.username);
+    showMsg('reg-msg', '🎉 账号创建成功，进入宇宙…', 'ok');
+    setTimeout(()=>{ window.location.href='/universe.html'; }, 800);
+  } catch {
+    showMsg('reg-msg', '网络错误，请重试', 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = '创建账号';
+  }
+}
+</script>
+</body>
+</html>
